@@ -1,0 +1,11 @@
+{
+  "scripts": {
+    "test:all": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/run-all-tests.ps1",
+    "test:backend": "cd backend && .\\venv\\Scripts\\python.exe -m pytest -q"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4",
+    "react-leaflet": "^5.0.0",
+    "react-router-dom": "^7.12.0"
+  }
+}

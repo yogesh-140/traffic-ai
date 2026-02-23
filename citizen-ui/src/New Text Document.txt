@@ -1,0 +1,82 @@
+import { useState } from "react";
+import { Box, Button, TextField, Typography } from "@mui/material";
+
+export default function CitizenLogin() {
+  const [phone, setPhone] = useState("");
+  const [otp, setOtp] = useState("");
+  const [step, setStep] = useState(1);
+
+  const sendOtp = async () => {
+    await fetch("http://localhost:8000/auth/send-otp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone })
+    });
+
+    alert("OTP sent! Check backend terminal");
+    setStep(2);
+  };
+
+  const verifyOtp = async () => {
+    const res = await fetch("http://localhost:8000/auth/verify-otp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone, otp })
+    });
+
+    const data = await res.json();
+
+    if (data.token) {
+      localStorage.setItem("citizen_token", data.token);
+      window.location.href = "/citizen";
+    } else {
+      alert("Invalid OTP");
+    }
+  };
+
+  return (
+    <Box
+      sx={{
+        minHeight: "100vh",
+        bgcolor: "#020617",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "center",
+        alignItems: "center",
+        gap: 2
+      }}
+    >
+      <Typography variant="h5" color="white">
+        Citizen Login
+      </Typography>
+
+      {step === 1 && (
+        <>
+          <TextField
+            label="Phone Number"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            sx={{ input: { color: "white" }, width: 300 }}
+          />
+          <Button variant="contained" onClick={sendOtp}>
+            SEND OTP
+          </Button>
+        </>
+      )}
+
+      {step === 2 && (
+        <>
+          <TextField
+            label="Enter OTP"
+            value={otp}
+            onChange={(e) => setOtp(e.target.value)}
+            sx={{ input: { color: "white" }, width: 300 }}
+          />
+          <Button variant="contained" onClick={verifyOtp}>
+            VERIFY OTP
+          </Button>
+        </>
+      )}
+    </Box>
+  );
+}
